@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nano banana 提示词汇总</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+            min-height: 100vh;
+            color: #333;
+            margin: 0;
+            padding: 0;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .fixed-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 20px 0;
+        }
+        
+        .header {
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            color: #222;
+            font-weight: 300;
+        }
+        
+        .header p {
+            font-size: 1rem;
+            color: #666;
+            margin-bottom: 10px;
+        }
+        
+        .stats {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+            color: #666;
+        }
+        
+        .stats span {
+            background: #f0f0f0;
+            padding: 4px 8px;
+            border-radius: 4px;
+            margin: 0 5px;
+        }
+        
+        .tabs {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .tab {
+            padding: 12px 24px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 0.9rem;
+            color: #666;
+            border-bottom: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+        
+        .tab:hover {
+            color: #333;
+        }
+        
+        .tab.active {
+            color: #333;
+            border-bottom-color: #333;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+            padding: 0 20px;
+        }
+        
+        .search-box {
+            padding: 12px 20px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 1rem;
+            width: 400px;
+            background: white;
+            transition: border-color 0.3s ease;
+        }
+        
+        .search-box:focus {
+            outline: none;
+            border-color: #999;
+        }
+        
+        .content {
+            margin-top: 320px; /* 为固定头部预留更多空间 */
+            padding-bottom: 40px;
+        }
+        
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(500px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: 1px solid #eee;
+        }
+        
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+        }
+        
+        .card-header {
+            background: #f8f8f8;
+            padding: 12px 20px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .card-id {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #666;
+        }
+        
+        .images-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0;
+            padding: 0;
+        }
+        
+        .images-container.single {
+            grid-template-columns: 1fr;
+        }
+        
+        .image-section {
+            text-align: center;
+            position: relative;
+            border-right: 1px solid #eee;
+        }
+        
+        .image-section:last-child {
+            border-right: none;
+        }
+        
+        .image-label {
+            font-weight: 600;
+            padding: 8px;
+            background: #f8f8f8;
+            font-size: 0.8rem;
+            color: #666;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .image-wrapper {
+            position: relative;
+            min-height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #fafafa;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+        
+        .image-wrapper:hover {
+            background: #f0f0f0;
+        }
+        
+        .card-image {
+            max-width: 100%;
+            max-height: 250px;
+            object-fit: contain;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+        
+        .card-image:hover {
+            transform: scale(1.02);
+        }
+        
+        .card-footer {
+            padding: 12px 20px;
+            background: #f8f8f8;
+            border-top: 1px solid #eee;
+            display: flex;
+            justify-content: flex-end;
+        }
+        
+        .copy-btn {
+            background: #333;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        
+        .copy-btn:hover {
+            background: #555;
+        }
+        
+        .copy-btn.copied {
+            background: #666;
+        }
+        
+        .loading {
+            text-align: center;
+            color: #666;
+            font-size: 1rem;
+            padding: 40px;
+            grid-column: 1 / -1;
+        }
+        
+        .load-more {
+            text-align: center;
+            margin: 30px 0;
+        }
+        
+        .load-more-btn {
+            background: #333;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: background 0.3s ease;
+        }
+        
+        .load-more-btn:hover {
+            background: #555;
+        }
+        
+        .load-more-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        
+        .no-results {
+            text-align: center;
+            color: #666;
+            font-size: 1rem;
+            padding: 40px;
+            grid-column: 1 / -1;
+        }
+        
+        /* 图片预览模态框样式 */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.9);
+            animation: fadeIn 0.3s ease;
+        }
+        
+        .modal-content {
+            position: relative;
+            margin: auto;
+            display: block;
+            max-width: 90%;
+            max-height: 90%;
+            top: 50%;
+            transform: translateY(-50%);
+            animation: zoomIn 0.3s ease;
+        }
+        
+.modal-image {
+            width: 100%;
+            height: auto;
+            max-height: 90vh;
+            object-fit: contain;
+        }
+        
+        .modal-caption {
+            position: absolute;
+            bottom: 20px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            color: white;
+            font-size: 1rem;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 10px;
+            margin: 0 20px;
+            border-radius: 4px;
+        }
+        
+        .close {
+            position: absolute;
+            top: 15px;
+            right: 35px;
+            color: #f1f1f1;
+            font-size: 40px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            z-index: 2001;
+        }
+        
+        .close:hover {
+            color: #bbb;
+        }
+        
+        .prev, .next {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            color: white;
+            font-size: 30px;
+            font-weight: bold;
+            cursor: pointer;
+            padding: 16px;
+            background: rgba(0, 0, 0, 0.5);
+            border: none;
+            transition: 0.3s;
+            z-index: 2001;
+        }
+        
+        .prev {
+            left: 0;
+            border-radius: 0 5px 5px 0;
+        }
+        
+        .next {
+            right: 0;
+            border-radius: 5px 0 0 5px;
+        }
+        
+        .prev:hover, .next:hover {
+            background: rgba(0, 0, 0, 0.8);
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes zoomIn {
+            from { transform: translateY(-50%) scale(0.9); opacity: 0; }
+            to { transform: translateY(-50%) scale(1); opacity: 1; }
+        }
+        
+        .back-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #333;
+            color: white;
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            display: none;
+            z-index: 1000;
+        }
+        
+        .back-to-top:hover {
+            background: #555;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+        
+        .back-to-top.show {
+            display: block;
+        }
+        
+        @media (max-width: 768px) {
+            .fixed-header {
+                padding: 15px 0;
+            }
+            
+            .content {
+                margin-top: 280px;
+            }
+            
+            .cards-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .search-box {
+                width: 100%;
+                max-width: 300px;
+            }
+            
+            .images-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .image-section {
+                border-right: none;
+                border-bottom: 1px solid #eee;
+            }
+            
+            .image-section:last-child {
+                border-bottom: none;
+            }
+            
+            .prev, .next {
+                font-size: 20px;
+                padding: 10px;
+            }
+            
+            .close {
+                font-size: 30px;
+                top: 10px;
+                right: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="fixed-header">
+        <div class="container">
+            <div class="header">
+                <h1>Nano banana 提示词汇总</h1>
+                <p>仅供学习和研究使用</p>
+                <div class="stats" id="statsContainer">
+                    <span>总数量: <span id="totalCount">0</span></span>
+                    <span>当前显示: <span id="currentCount">0</span></span>
+                </div>
+            </div>
+            
+            <div class="tabs" id="tabsContainer">
+                <button class="tab active" data-tab="imini">imini 数据集</button>
+                <button class="tab" data-tab="promptgather">promptgather 数据集</button>
+            </div>
+            
+            <div class="controls">
+                <input type="text" class="search-box" placeholder="搜索提示文本..." id="searchInput">
+            </div>
+        </div>
+    </div>
+    
+    <div class="container">
+        <div class="content">
+            <div id="cardsContainer" class="cards-grid">
+                <div class="loading">正在加载数据...</div>
+            </div>
+            
+            <div class="load-more" id="loadMoreContainer">
+                <button class="load-more-btn" id="loadMoreBtn">加载更多</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 图片预览模态框 -->
+    <div id="imageModal" class="modal">
+        <span class="close">&times;</span>
+        <button class="prev">&#10094;</button>
+        <button class="next">&#10095;</button>
+        <div class="modal-content">
+            <img id="modalImage" class="modal-image" src="" alt="预览图片">
+            <div id="modalCaption" class="modal-caption"></div>
+        </div>
+    </div>
+    
+    <button class="back-to-top" id="backToTop" title="返回顶部">↑</button>
+
+    <script>
+        let allData = [];
+        let filteredData = [];
+        let currentIndex = 0;
+        const itemsPerLoad = 12;
+        let isLoading = false;
+        let currentTab = 'imini';
+        let currentModalIndex = 0;
+        let modalImages = [];
+
+        // 加载JSON数据
+        async function loadData() {
+            try {
+                const fileName = currentTab === 'imini' ? 'imini.json' : 'promptgather.json';
+                const response = await fetch(fileName);
+                allData = await response.json();
+                filteredData = [...allData];
+                currentIndex = 0;
+                updateStats();
+                renderCards();
+                setupLoadMore();
+            } catch (error) {
+                console.error('加载数据失败:', error);
+                document.getElementById('cardsContainer').innerHTML = 
+                    `<div class="no-results">数据加载失败，请检查${currentTab === 'imini' ? 'imini.json' : 'promptgather.json'}文件是否存在</div>`;
+            }
+        }
+
+        // 更新统计数据
+        function updateStats() {
+            const totalCount = document.getElementById('totalCount');
+            const currentCount = document.getElementById('currentCount');
+            
+            totalCount.textContent = allData.length;
+            currentCount.textContent = Math.min(currentIndex, filteredData.length);
+        }
+
+        // 渲染卡片
+        function renderCards() {
+            const container = document.getElementById('cardsContainer');
+            
+            if (currentIndex === 0) {
+                container.innerHTML = '';
+            }
+
+            const endIndex = Math.min(currentIndex + itemsPerLoad, filteredData.length);
+            const currentData = filteredData.slice(currentIndex, endIndex);
+
+            if (currentData.length === 0) {
+                if (currentIndex === 0) {
+                    container.innerHTML = '<div class="no-results">没有找到匹配的数据</div>';
+                }
+                return;
+            }
+
+            currentData.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                
+                if (currentTab === 'imini') {
+                    // imini 数据集卡片（双图布局）
+                    card.innerHTML = `
+                        <div class="card-header">
+                            <div class="card-id">ID: ${item.id}</div>
+                        </div>
+                        <div class="images-container">
+                            <div class="image-section">
+                                <div class="image-label">原始图片</div>
+                                <div class="image-wrapper" onclick="openModal('${item.origin}', '原始图片 - ID: ${item.id}')">
+                                    <img src="${item.origin}" alt="原始图片" class="card-image" 
+                                         onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjZGRkIi8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtc2l6ZT0iMTQiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGR5PSIwLjNlbSIgZmlsbD0iIzk5OSI+5Zu+54KHR0lEPC90ZXh0Pjwvc3ZnPg=='">
+                                </div>
+                            </div>
+                            <div class="image-section">
+                                <div class="image-label">生成结果</div>
+                                <div class="image-wrapper" onclick="openModal('${item.result}', '生成结果 - ID: ${item.id}')">
+                                    <img src="${item.result}" alt="生成结果" class="card-image"
+                                         onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjZGRkIi8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtc2l6ZT0iMTQiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGR5PSIwLjNlbSIgZmlsbD0iIzk5OSI+5Zu+54KHR0lEPC90ZXh0Pjwvc3ZnPg=='">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-footer">
+                            <button class="copy-btn" onclick="copyPrompt(${item.id}, this)">
+                                📋 复制Prompt
+                            </button>
+                        </div>
+                    `;
+                } else {
+                    // promptgather 数据集卡片（单图布局）
+                    card.innerHTML = `
+                        <div class="card-header">
+                            <div class="card-id">ID: ${item.id}</div>
+                        </div>
+                        <div class="images-container single">
+                            <div class="image-section">
+                                <div class="image-label">${item.title}</div>
+                                <div class="image-wrapper" onclick="openModal('${item.result}', '${item.title} - ID: ${item.id}')">
+                                    <img src="${item.result}" alt="${item.title}" class="card-image"
+                                         onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjZGRkIi8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtc2l6ZT0iMTQiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGR5PSIwLjNlbSIgZmlsbD0iIzk5OSI+5Zu+54KHR0lEPC90ZXh0Pjwvc3ZnPg=='">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-footer">
+                            <button class="copy-btn" onclick="copyPrompt(${item.id}, this)">
+                                📋 复制Prompt
+                            </button>
+                        </div>
+                    `;
+                }
+                container.appendChild(card);
+            });
+
+            currentIndex = endIndex;
+            updateStats();
+            setupLoadMore();
+        }
+
+        // 打开图片预览模态框
+        function openModal(imageSrc, caption) {
+            const modal = document.getElementById('imageModal');
+            const modalImg = document.getElementById('modalImage');
+            const captionText = document.getElementById('modalCaption');
+            
+            modal.style.display = 'block';
+            modalImg.src = imageSrc;
+            captionText.innerHTML = caption;
+            
+            // 收集当前显示的所有图片
+            modalImages = [];
+            const images = document.querySelectorAll('.card-image');
+            images.forEach((img, index) => {
+                if (img.src === imageSrc) {
+                    currentModalIndex = index;
+                }
+                modalImages.push({
+                    src: img.src,
+                    alt: img.alt,
+                    caption: img.closest('.image-section').querySelector('.image-label').textContent + 
+                            ' - ' + img.closest('.card').querySelector('.card-id').textContent
+                });
+            });
+        }
+
+        // 关闭图片预览模态框
+        function closeModal() {
+            document.getElementById('imageModal').style.display = 'none';
+        }
+
+        // 切换到上一张图片
+        function prevImage() {
+            if (modalImages.length === 0) return;
+            currentModalIndex = (currentModalIndex - 1 + modalImages.length) % modalImages.length;
+            const modalImg = document.getElementById('modalImage');
+            const captionText = document.getElementById('modalCaption');
+            modalImg.src = modalImages[currentModalIndex].src;
+            captionText.innerHTML = modalImages[currentModalIndex].caption;
+        }
+
+        // 切换到下一张图片
+        function nextImage() {
+            if (modalImages.length === 0) return;
+            currentModalIndex = (currentModalIndex + 1) % modalImages.length;
+            const modalImg = document.getElementById('modalImage');
+            const captionText = document.getElementById('modalCaption');
+            modalImg.src = modalImages[currentModalIndex].src;
+            captionText.innerHTML = modalImages[currentModalIndex].caption;
+        }
+
+        // 复制提示文本到剪贴板
+        async function copyPrompt(id, button) {
+            const item = allData.find(d => d.id === id);
+            if (!item) return;
+
+            // 处理promptgather.json中的prompt对象
+            let promptText;
+            if (typeof item.prompt === 'object') {
+                // 如果是对象，转换为JSON字符串
+                promptText = JSON.stringify(item.prompt, null, 2);
+            } else {
+                // 如果是字符串，直接使用
+                promptText = item.prompt;
+            }
+
+            try {
+                await navigator.clipboard.writeText(promptText);
+                const originalText = button.innerHTML;
+                button.innerHTML = '✅ 已复制';
+                button.classList.add('copied');
+                
+                setTimeout(() => {
+                    button.innerHTML = originalText;
+                    button.classList.remove('copied');
+                }, 2000);
+            } catch (err) {
+                console.error('复制失败:', err);
+                // 备用方案：使用 textarea 方法
+                const textArea = document.createElement('textarea');
+                textArea.value = promptText;
+                document.body.appendChild(textArea);
+                textArea.select();
+                try {
+                    document.execCommand('copy');
+                    const originalText = button.innerHTML;
+                    button.innerHTML = '✅ 已复制';
+                    button.classList.add('copied');
+                    
+                    setTimeout(() => {
+                        button.innerHTML = originalText;
+                        button.classList.remove('copied');
+                    }, 2000);
+                } catch (fallbackErr) {
+                    alert('复制失败，请手动复制文本');
+                }
+                document.body.removeChild(textArea);
+            }
+        }
+
+        // 设置加载更多按钮
+        function setupLoadMore() {
+            const loadMoreBtn = document.getElementById('loadMoreBtn');
+            const loadMoreContainer = document.getElementById('loadMoreContainer');
+            
+            if (currentIndex >= filteredData.length) {
+                loadMoreContainer.style.display = 'none';
+            } else {
+                loadMoreContainer.style.display = 'block';
+                loadMoreBtn.disabled = false;
+                loadMoreBtn.textContent = '加载更多';
+            }
+        }
+
+        // 加载更多数据
+        function loadMore() {
+            if (isLoading || currentIndex >= filteredData.length) return;
+            
+            isLoading = true;
+            const loadMoreBtn = document.getElementById('loadMoreBtn');
+            loadMoreBtn.disabled = true;
+            loadMoreBtn.textContent = '加载中...';
+            
+            setTimeout(() => {
+                renderCards();
+                isLoading = false;
+            }, 300);
+        }
+
+        // 搜索功能
+        function setupSearch() {
+            const searchInput = document.getElementById('searchInput');
+            
+            searchInput.addEventListener('input', () => {
+                const searchTerm = searchInput.value.toLowerCase();
+                
+                if (searchTerm === '') {
+                    filteredData = [...allData];
+                } else {
+                    filteredData = allData.filter(item => {
+                        let promptText;
+                        if (typeof item.prompt === 'object') {
+                            promptText = JSON.stringify(item.prompt).toLowerCase();
+                        } else {
+                            promptText = item.prompt.toLowerCase();
+                        }
+                        return promptText.includes(searchTerm);
+                    });
+                }
+                
+                currentIndex = 0;
+                updateStats();
+                renderCards();
+            });
+        }
+
+        // Tab切换功能
+        function setupTabs() {
+            const tabs = document.querySelectorAll('.tab');
+            
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    // 移除所有tab的active类
+                    tabs.forEach(t => t.classList.remove('active'));
+                    // 添加当前tab的active类
+                    tab.classList.add('active');
+                    // 更新当前tab
+                    currentTab = tab.getAttribute('data-tab');
+                    // 重新加载数据
+                    loadData();
+                });
+            });
+        }
+
+        // 设置图片预览功能
+        function setupImagePreview() {
+            // 点击关闭按钮
+            document.querySelector('.close').addEventListener('click', closeModal);
+            
+            // 点击上一张按钮
+            document.querySelector('.prev').addEventListener('click', prevImage);
+            
+            // 点击下一张按钮
+            document.querySelector('.next').addEventListener('click', nextImage);
+            
+            // 点击模态框背景关闭
+            document.getElementById('imageModal').addEventListener('click', function(e) {
+                if (e.target === this) {
+                    closeModal();
+                }
+            });
+            
+            // 键盘导航
+            document.addEventListener('keydown', function(e) {
+                if (document.getElementById('imageModal').style.display === 'block') {
+                    if (e.key === 'Escape') {
+                        closeModal();
+                    } else if (e.key === 'ArrowLeft') {
+                        prevImage();
+                    } else if (e.key === 'ArrowRight') {
+                        nextImage();
+                    }
+                }
+            });
+        }
+
+        // 无限滚动
+        function setupInfiniteScroll() {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting && !isLoading && currentIndex < filteredData.length) {
+                        loadMore();
+                    }
+                });
+            });
+
+            const loadMoreBtn = document.getElementById('loadMoreBtn');
+            observer.observe(loadMoreBtn);
+        }
+
+        // 返回顶部功能
+        function setupBackToTop() {
+            const backToTopBtn = document.getElementById('backToTop');
+            
+            // 监听滚动事件
+            window.addEventListener('scroll', () => {
+                if (window.pageYOffset > 300) {
+                    backToTopBtn.classList.add('show');
+                } else {
+                    backToTopBtn.classList.remove('show');
+                }
+            });
+            
+            // 点击返回顶部
+            backToTopBtn.addEventListener('click', () => {
+                window.scrollTo({
+                    top: 0,
+                    behavior: 'smooth'
+                });
+            });
+        }
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            loadData();
+            setupTabs();
+            setupSearch();
+            setupImagePreview();
+            setupInfiniteScroll();
+            setupBackToTop();
+            
+            // 点击加载更多按钮
+            document.getElementById('loadMoreBtn').addEventListener('click', loadMore);
+        });
+    </script>
+</body>
+</html>
